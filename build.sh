@@ -1,8 +1,9 @@
 set -e
 cd "$(dirname "$0")"
-# Đặt SITE_URL khi đã có tên miền, ví dụ: SITE_URL=https://ngoaytai.vienhuynh.dev sh build.sh
+# Tên miền mặc định là https://asmr.vienhuynh.dev. Đổi bằng SITE_URL=https://ten-mien sh build.sh, hoặc SITE_URL= sh build.sh để dùng đường dẫn tương đối.
 # Có SITE_URL thì ảnh chia sẻ, og:url và canonical sẽ là đường dẫn đầy đủ (Facebook, Zalo cần vậy).
-U="${SITE_URL%/}"
+U="${SITE_URL-https://asmr.vienhuynh.dev}"
+U="${U%/}"
 if [ -n "$U" ]; then
   IMG="$U/og-image.png"
   TAGS="<link rel=\"canonical\" href=\"$U/\">\\

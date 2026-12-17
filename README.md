@@ -20,4 +20,4 @@ Game web lấy ráy tai ASMR, hình 3D dựng bằng Three.js 0.170 (tải từ 
 
 - Thẻ mô tả, Open Graph, Twitter card, dữ liệu có cấu trúc (JSON-LD) và favicon nằm trong `head.html`.
 - Ảnh xem trước là `og-image.png` (1200x630), phải nằm cùng thư mục với `index.html` trên web.
-- Khi đã có tên miền, build bằng `SITE_URL=https://ten-mien-cua-ban sh build.sh` để ảnh, `og:url` và `canonical` thành đường dẫn đầy đủ. Facebook và Zalo chỉ đọc ảnh khi đường dẫn là đầy đủ.
+- Mặc định build dùng tên miền https://asmr.vienhuynh.dev cho ảnh, `og:url` và `canonical`. Đổi tên miền bằng `SITE_URL=https://ten-mien sh build.sh`. Facebook và Zalo chỉ đọc ảnh khi đường dẫn là đầy đủ.
