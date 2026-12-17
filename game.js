@@ -149,7 +149,7 @@ const TOOL_LIST=[
  {id:'feather',name:'Lông gà',hint:'đỡ nhột',svg:'<path d="M5 20c2-6 6-12 14-16-1 7-6 12-12 14"/><path d="M5 20l9-9"/>'},
 ];
 let tool='tweezers';
-$('tools').innerHTML=TOOL_LIST.map((t,i)=>`<button class="tool" data-t="${t.id}" aria-pressed="${t.id===tool}" aria-label="${t.name} (phím ${i+1})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.svg}</svg><b>${t.name}</b><small>${t.hint}</small></button>`).join('');
+$('tools').innerHTML=TOOL_LIST.map((t,i)=>`<button class="tool" data-t="${t.id}" aria-pressed="${t.id===tool}" aria-label="${t.name} (phím ${i+1})"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${t.svg}</svg><b>${t.name}</b><small>${t.hint}</small></button>`).join('');
 function setTool(id){ tool=id; for(const b of document.querySelectorAll('.tool')) b.setAttribute('aria-pressed',b.dataset.t===id); release(); }
 $('tools').addEventListener('click',e=>{const b=e.target.closest('.tool'); if(b){ audioOn(); setTool(b.dataset.t); }});
 addEventListener('keydown',e=>{ const i=+e.key; if(i>=1&&i<=5) setTool(TOOL_LIST[i-1].id); });
@@ -264,7 +264,7 @@ function placeCamera(dt){
 }
 const DEPTH=v=>.03+v/100*.71;
 const dEl=$('depth'); let depthV=12;
-function setDepth(v){ depthV=clamp(Math.round(v),0,100); camTarget=DEPTH(depthV); dEl.setAttribute('aria-valuenow',depthV); dEl.querySelector('.knob').style.top=depthV+'%'; dEl.querySelector('.fillb').style.height=depthV+'%'; }
+function setDepth(v){ depthV=clamp(Math.round(v),0,100); camTarget=DEPTH(depthV); dEl.setAttribute('aria-valuenow',depthV); dEl.style.setProperty('--d',(depthV/100).toFixed(3)); }
 const dFromEvt=e=>{ const r=dEl.getBoundingClientRect(); setDepth((e.clientY-r.top)/r.height*100); };
 dEl.addEventListener('pointerdown',e=>{ dEl.setPointerCapture(e.pointerId); dFromEvt(e); dEl.dataset.drag=1; });
 dEl.addEventListener('pointermove',e=>{ if(dEl.dataset.drag) dFromEvt(e); });
@@ -272,7 +272,7 @@ dEl.addEventListener('pointerup',()=>delete dEl.dataset.drag); dEl.addEventListe
 dEl.addEventListener('keydown',e=>{ if(e.key==='ArrowDown'||e.key==='ArrowRight'){setDepth(depthV+5);e.preventDefault();} if(e.key==='ArrowUp'||e.key==='ArrowLeft'){setDepth(depthV-5);e.preventDefault();} });
 stage.addEventListener('wheel',e=>{ e.preventDefault(); setDepth(depthV+(e.deltaY>0?4:-4)); },{passive:false});
 
-function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?74:62; camera.updateProjectionMatrix(); }
+function resize(){ const w=stage.clientWidth, h=stage.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w<h?74:(w/h>1.9?52:62); camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage);
 
 // ---------- con trỏ và thao tác ----------
@@ -441,7 +441,7 @@ function holdGrab(dt){
   deform(o,dl,grab.local);
   const dd=detachDist(w,o.soft,o.loose), td=tearDist(w,o.soft,grab.speed);
   const ring=$('ring'); const sp2=tip.clone().project(camera); const r=cv.getBoundingClientRect();
-  ring.style.left=((sp2.x+1)/2*r.width)+'px'; ring.style.top=((1-sp2.y)/2*r.height)+'px'; ring.classList.add('on');
+  ring.style.transform=`translate(${((sp2.x+1)/2*r.width).toFixed(1)}px,${((1-sp2.y)/2*r.height).toFixed(1)}px)`; ring.classList.add('on');
   ring.style.setProperty('--p',clamp(L/dd).toFixed(3)); ring.style.setProperty('--rc',dd<td*.92?'var(--ok)':dd<td?'var(--warn)':'var(--bad)');
   addTick(L*dt*9*(1-o.soft*.5));
   if(L>=dd&&dd<td){ detach(o); return; }
@@ -467,13 +467,13 @@ function hud(){
   const longest=tray.reduce((m,x)=>Math.max(m,x.mm||0),0);
   const pieces=tray.filter(x=>x.type).length;
   let info='';
-  if(hit&&hit.kind==='wax'&&playing){ const o=hit.object.userData.wax; info=`${o.w.name} · mềm ${Math.round(o.soft*100)}% · lỏng ${Math.round(o.loose*100)}%`; }
-  else if(grab){ const o=grab.o; info=`${o.w.name} · đang kéo ${(grab.L*MM_PER_UNIT).toFixed(1)} mm`; }
+  if(hit&&hit.kind==='wax'&&playing){ const o=hit.object.userData.wax; info=`${o.w.name}: mềm ${Math.round(o.soft*100)}%, lỏng ${Math.round(o.loose*100)}%`; }
+  else if(grab){ const o=grab.o; info=`${o.w.name}: đang kéo ${(grab.L*MM_PER_UNIT).toFixed(1)} mm`; }
   const mood=tick<25?'thoải mái':tick<55?'hơi nhột':tick<80?'nhột quá':'sắp giật mình';
   const s=[Math.floor(clean),Math.round(form),pieces,longest,info,mood,Math.round(tick)].join('|');
   if(s!==lastHud){ lastHud=s; $('clean').textContent=Math.floor(clean)+'%'; $('form').textContent=Math.round(form)+'%';
-    $('hTray').textContent=`Khay: ${pieces} miếng${longest?` · dài nhất ${longest} mm`:''}`; $('hInfo').textContent=info; $('hInfo').classList.toggle('on',!!info);
-    $('mood').textContent=mood; $('tick').style.width=tick+'%'; }
+    $('hTray').textContent=`Khay: ${pieces} miếng${longest?`, dài nhất ${longest} mm`:''}`; $('hInfo').textContent=info; $('hInfo').classList.toggle('on',!!info);
+    $('mood').textContent=mood; $('tick').style.transform=`scaleX(${(tick/100).toFixed(3)})`; }
   if(playing&&!finished&&clean>=99.3){ finished=true; toast('Sạch bong!','Khách nghe rõ mồn một'); SND.ding(); setTimeout(()=>finish(false),1400); }
 }
 
@@ -507,9 +507,9 @@ $('bookBtn').addEventListener('click',()=>{ openBook(); });
 $('bookClose').addEventListener('click',()=>$('bookOv').classList.remove('on'));
 function openBook(){
   const got=WAX.filter(w=>save.found[w.id]).length;
-  $('bookSum').textContent=`Đã gặp ${got}/${WAX.length} loại · đã ngoáy cho ${save.served} khách · sạch nhất ${save.bestClean}% · miếng dài nhất ${save.bestLong} mm`;
+  $('bookSum').textContent=`Đã gặp ${got}/${WAX.length} loại, ngoáy cho ${save.served} khách. Sạch nhất ${save.bestClean}%, miếng dài nhất ${save.bestLong} mm.`;
   $('bookGrid').innerHTML=WAX.map(w=>{ const f=save.found[w.id]; const c='#'+w.color.toString(16).padStart(6,'0');
-    return f?`<div><i class="blob" style="display:block;background:${c}"></i><b>${w.name}</b>${w.note}${f>=1?`<br>Dài nhất: ${f} mm`:''}</div>`:`<div class="lock"><i class="blob" style="display:block"></i><b>Chưa gặp</b>${w.rare>=3?'Loại hiếm, khách quen mới có':w.rare===2?'Gặp từ khách thứ 2':'Sớm thôi'}</div>`; }).join('');
+    return f?`<div><i class="blob" style="--c:${c}"></i><b>${w.name}</b>${w.note}${f>=1?`<br>Dài nhất: ${f} mm`:''}</div>`:`<div class="lock"><i class="blob"></i><b>Chưa gặp</b>${w.rare>=3?'Loại hiếm, khách quen mới có':w.rare===2?'Gặp từ khách thứ 2':'Sớm thôi'}</div>`; }).join('');
   $('bookOv').classList.add('on');
 }
 

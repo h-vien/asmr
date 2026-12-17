@@ -79,5 +79,5 @@ export function grade(clean, form){
 
 export function shareText(c, res){
   const st = '★'.repeat(res.stars)+'☆'.repeat(3-res.stars);
-  return `Ngoáy Tai Chú Tư · Khách #${c.n} ${c.name}\n${st} ${res.title}\nSạch ${res.clean}% · Nguyên miếng ${res.form}% · Dài nhất ${res.longest} mm`;
+  return `Ngoáy Tai Chú Tư, khách #${c.n} ${c.name}\n${st} ${res.title}\nSạch ${res.clean}%, nguyên miếng ${res.form}%, dài nhất ${res.longest} mm`;
 }
