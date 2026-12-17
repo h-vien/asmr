@@ -15,3 +15,9 @@ Game web lấy ráy tai ASMR, hình 3D dựng bằng Three.js 0.170 (tải từ 
 - `logic.js`: loại ráy, khách theo số thứ tự, luật bong/đứt, chấm điểm, chữ chia sẻ.
 - `head.html`: giao diện, CSS. `game.js`: phần 3D và điều khiển.
 - `sh build.sh` tạo `index.html` một tệp. `node test.mjs` kiểm tra luật.
+
+## SEO và ảnh xem trước khi chia sẻ link
+
+- Thẻ mô tả, Open Graph, Twitter card, dữ liệu có cấu trúc (JSON-LD) và favicon nằm trong `head.html`.
+- Ảnh xem trước là `og-image.png` (1200x630), phải nằm cùng thư mục với `index.html` trên web.
+- Khi đã có tên miền, build bằng `SITE_URL=https://ten-mien-cua-ban sh build.sh` để ảnh, `og:url` và `canonical` thành đường dẫn đầy đủ. Facebook và Zalo chỉ đọc ảnh khi đường dẫn là đầy đủ.
